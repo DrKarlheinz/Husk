@@ -16,16 +16,30 @@ jobs:
           sudo xcode-select -s /Applications/Xcode.app
 
       - name: Build iOS app
+        shell: bash
         run: |
+          # Find the Xcode project
+          PROJECT=$(find . -name "*.xcodeproj" -type d -print -quit)
+          if [ -z "$PROJECT" ]; then
+            echo "Error: No Xcode project found!"
+            exit 1
+          fi
+
+          echo "Using project: $PROJECT"
+
+          # Display available schemes
+          xcodebuild -list -project "$PROJECT"
+
+          # Build the app
           xcodebuild \
-            -project Husk.xcodeproj \
-            -scheme Husk \
+            -project "$PROJECT" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
 
       - name: Package unsigned IPA
         run: |
